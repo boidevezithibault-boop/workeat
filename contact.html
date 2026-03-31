@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nous trouver &mdash; WORK/EAT</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+.contact-left { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* INFO CARDS */
+.info-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+.info-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.info-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.info-card-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase; color: #fff; }
+.info-card-body { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.info-card-body strong { color: var(--text); font-weight: 500; }
+.info-card-body a { color: var(--orange); }
+.info-card-body a:hover { text-decoration: underline; }
+
+/* HORAIRES */
+.horaires { display: flex; flex-direction: column; gap: 6px; }
+.horaire-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.horaire-row:last-child { border-bottom: none; }
+.horaire-jour { color: var(--muted); }
+.horaire-heure { color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; }
+.horaire-closed { color: #e05050; font-family: 'DM Mono', monospace; font-size: 12px; }
+.today { background: rgba(238,113,26,0.06); border-radius: 6px; padding: 6px 8px; margin: -6px -8px; }
+.today .horaire-jour { color: var(--orange); font-weight: 500; }
+
+/* MAP */
+.map-section { display: flex; flex-direction: column; gap: 1.5rem; }
+#map { width: 100%; height: 420px; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+.map-legend { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.map-legend-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; color: var(--text); margin-bottom: 12px; }
+.legend-items { display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+/* TRANSPORT */
+.transport-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+.transport-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.transport-type { font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--subtle); margin-bottom: 4px; }
+.transport-name { font-size: 13px; color: var(--text); font-weight: 500; }
+.transport-detail { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+
+/* UBER STRIP */
+.uber-strip { background: var(--dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; }
+.uber-strip-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.uber-strip-text { font-size: 15px; color: var(--muted); }
+.uber-strip-text strong { color: var(--text); }
+.uber-strip-btn { display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; padding: 10px 20px; border-radius: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; border: 1px solid #fff; transition: all 0.2s; text-decoration: none; }
+.uber-strip-btn:hover { background: #fff; color: #000; }
+
+/* CONTACT FORM */
+.contact-form-section { max-width: 1200px; margin: 0 auto; padding: 0 2rem 5rem; }
+.form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
+.form-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.8rem; text-transform: uppercase; color: #fff; margin-bottom: 6px; }
+.form-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1/-1; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-family: 'DM Mono', monospace; }
+.form-input, .form-textarea {
+  background: var(--dark); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 14px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.2s; outline: none; resize: none;
+}
+.form-input:focus, .form-textarea:focus { border-color: var(--orange); }
+.form-textarea { min-height: 120px; }
+.form-submit { display: inline-block; padding: 14px 32px; border-radius: 8px; border: none; background: var(--orange); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s; }
+.form-submit:hover { opacity: 0.88; }
+
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .transport-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Accueil</a>
+    <a href="menu.html" class="nav-link">Menu</a>
+    <a href="contact.html" class="nav-link active">Nous trouver</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-cart" onclick="openCart()">
+      🛒 Panier <span class="cart-count" style="display:none">0</span>
+    </button>
+  </div>
+  <button class="nav-burger" id="navBurger"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="contact.html">Nous trouver</a>
+</div>
+
+<div class="page-header">
+  <div class="container">
+    <span class="label-tag">Paris 11e</span>
+    <h1 class="page-title">NOUS TROUVER</h1>
+    <p class="page-sub">Work/Eat &mdash; en plein cœur du 11e, &agrave; 5 min des principales salles de sport</p>
+  </div>
+</div>
+
+<!-- UBER STRIP -->
+<div class="uber-strip">
+  <div class="uber-strip-inner">
+    <p class="uber-strip-text">Pas le temps de vous d&eacute;placer&nbsp;? Commandez en livraison via <strong>Uber Eats</strong> &mdash; livraison dans tout Paris.</p>
+    <a href="https://www.ubereats.com" target="_blank" class="uber-strip-btn">
+      Commander sur <span style="background:#fff;color:#000;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:900;margin-left:4px">Uber Eats</span>
+    </a>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="contact-grid">
+
+  <!-- COLONNE GAUCHE : infos -->
+  <div class="contact-left">
+
+    <!-- ADRESSE -->
+    <div class="info-card">
+      <div class="info-card-head">
+        <div class="info-icon" style="background:rgba(238,113,26,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(238,113,26)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="info-card-title">Adresse</div>
+      </div>
+      <div class="info-card-body">
+        <strong>Work/Eat</strong><br>
+        42 rue de la Roquette<br>
+        75011 Paris<br>
+        <a href="https://maps.google.com/?q=42+rue+de+la+Roquette+Paris" target="_blank">Voir sur Google Maps &rarr;</a>
+      </div>
+    </div>
+
+    <!-- TÉLÉPHONE / CONTACT -->
+    <div class="info-card">
+      <div class="info-card-head">
+        <div class="info-icon" style="background:rgba(131,190,39,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(131,190,39)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="info-card-title">Contact</div>
+      </div>
+      <div class="info-card-body">
+        <strong>T&eacute;l&eacute;phone :</strong> <a href="tel:+33140000000">01 40 00 00 00</a><br>
+        <strong>Email :</strong> <a href="mailto:hello@workeit.fr">hello@workeit.fr</a><br>
+        <strong>Instagram :</strong> <a href="https://instagram.com/workeit.fr" target="_blank">@workeit.fr</a>
+      </div>
+    </div>
+
+    <!-- HORAIRES -->
+    <div class="info-card">
+      <div class="info-card-head">
+        <div class="info-icon" style="background:rgba(74,144,217,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a90d9" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="info-card-title">Horaires</div>
+      </div>
+      <div class="horaires">
+        <div class="horaire-row"><span class="horaire-jour">Lundi</span><span class="horaire-heure">11h30 &ndash; 22h00</span></div>
+        <div class="horaire-row"><span class="horaire-jour">Mardi</span><span class="horaire-heure">11h30 &ndash; 22h00</span></div>
+        <div class="horaire-row"><span class="horaire-jour">Mercredi</span><span class="horaire-heure">11h30 &ndash; 22h00</span></div>
+        <div class="horaire-row today"><span class="horaire-jour">Jeudi ← Aujourd'hui</span><span class="horaire-heure">11h30 &ndash; 22h00</span></div>
+        <div class="horaire-row"><span class="horaire-jour">Vendredi</span><span class="horaire-heure">11h30 &ndash; 23h00</span></div>
+        <div class="horaire-row"><span class="horaire-jour">Samedi</span><span class="horaire-heure">10h00 &ndash; 23h00</span></div>
+        <div class="horaire-row"><span class="horaire-jour">Dimanche</span><span class="horaire-closed">Ferm&eacute;</span></div>
+      </div>
+    </div>
+
+    <!-- TRANSPORTS -->
+    <div>
+      <div class="label-tag" style="margin-bottom:0.8rem">Comment venir</div>
+      <div class="transport-grid">
+        <div class="transport-card">
+          <div class="transport-type">M&eacute;tro</div>
+          <div class="transport-name">Voltaire</div>
+          <div class="transport-detail">Ligne 9 &mdash; 3 min &agrave; pied</div>
+        </div>
+        <div class="transport-card">
+          <div class="transport-type">M&eacute;tro</div>
+          <div class="transport-name">Bréguet &ndash; Sabin</div>
+          <div class="transport-detail">Ligne 5 &mdash; 5 min &agrave; pied</div>
+        </div>
+        <div class="transport-card">
+          <div class="transport-type">Bus</div>
+          <div class="transport-name">Lignes 56, 61, 86</div>
+          <div class="transport-detail">Arr&ecirc;t Voltaire</div>
+        </div>
+        <div class="transport-card">
+          <div class="transport-type">V&eacute;lo</div>
+          <div class="transport-name">Vélib&rsquo;</div>
+          <div class="transport-detail">Station &agrave; 50m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLONNE DROITE : map -->
+  <div class="map-section">
+    <div id="map"></div>
+    <div class="map-legend">
+      <div class="map-legend-title">L&eacute;gende</div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--orange)"></div>
+          Work/Eat &mdash; 42 rue de la Roquette, Paris 11e
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--green)"></div>
+          Salles de sport &agrave; proximit&eacute;
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#4a90d9"></div>
+          Stations de m&eacute;tro
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULAIRE CONTACT -->
+<div class="contact-form-section">
+  <div class="form-card">
+    <h2 class="form-title">Nous contacter</h2>
+    <p class="form-sub">Une question sur la carte, un partenariat salle de sport, une commande groupe ? &Eacute;crivez-nous.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Pr&eacute;nom</label>
+        <input type="text" class="form-input" placeholder="Votre pr&eacute;nom">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom</label>
+        <input type="text" class="form-input" placeholder="Votre nom">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="votre@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">T&eacute;l&eacute;phone</label>
+        <input type="tel" class="form-input" placeholder="06 00 00 00 00">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Sujet</label>
+        <input type="text" class="form-input" placeholder="Ex: Partenariat salle de sport, commande groupe...">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Message</label>
+        <textarea class="form-textarea" placeholder="Votre message..."></textarea>
+      </div>
+      <div class="form-group full">
+        <button class="form-submit" onclick="this.textContent='Message envoyé ✓';this.style.background='var(--green)';this.style.color='var(--black)'">Envoyer le message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">Mon panier</div>
+    <button class="cart-close" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Votre panier est vide</div></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val">0.00 &euro;</span>
+    </div>
+    <button class="cart-order-btn" onclick="orderUberEats()">
+      Commander via <span class="uber-logo">Uber Eats</span>
+    </button>
+    <div class="cart-note">Vous serez redirig&eacute;(e) vers Uber Eats pour finaliser votre commande</div>
+  </div>
+</div>
+
+<!-- MODAL vide (pour cohérence) -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <img src="" alt="" class="modal-img" id="modalImg">
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-macros" id="modalMacros"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-lbl">Composition</div>
+      <p class="modal-ingredients" id="modalIngredients"></p>
+      <div class="modal-divider"></div>
+      <button class="modal-add-btn" id="modalAddBtn">Ajouter au panier</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div><span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span></div>
+      <p class="footer-tag">Performance food</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="menu.html">Menu</a>
+      <a href="contact.html">Nous trouver</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 Work/Eat &mdash; Tous droits r&eacute;serv&eacute;s</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="main.js"></script>
+<script>
+// MAP
+const WORKEIT = [48.8553, 2.3736];
+const map = L.map('map', { zoomControl: true }).setView(WORKEIT, 15);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CartoDB', maxZoom: 19
+}).addTo(map);
+
+function makeIcon(color, size=18) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.6);box-shadow:0 0 12px ${color}88"></div>`,
+    iconSize: [size, size], iconAnchor: [size/2, size/2]
+  });
+}
+
+// Work/Eat marker
+L.marker(WORKEIT, { icon: makeIcon('rgb(238,113,26)', 22) })
+  .addTo(map)
+  .bindPopup(`<div style="font-family:sans-serif;padding:4px"><strong style="color:rgb(238,113,26)">WORK/EAT</strong><br><small>42 rue de la Roquette, 75011</small><br><small style="color:#888">Performance Food</small></div>`)
+  .openPopup();
+
+// Salles de sport
+const salles = [
+  { name: 'Basic-Fit Bastille', coords: [48.8533, 2.3695], addr: 'Bd Richard-Lenoir' },
+  { name: 'Fitness Park République', coords: [48.8673, 2.3633], addr: 'Rue du Faubourg du Temple' },
+  { name: 'L\'Usine Opéra / Bastille', coords: [48.8528, 2.3712], addr: 'Rue de la Roquette' },
+  { name: 'Gym Nation', coords: [48.8570, 2.3780], addr: 'Rue Oberkampf' },
+  { name: 'Moving', coords: [48.8601, 2.3750], addr: 'Rue Saint-Maur' },
+];
+salles.forEach(s => {
+  L.marker(s.coords, { icon: makeIcon('rgb(131,190,39)', 14) })
+    .addTo(map)
+    .bindPopup(`<div style="font-family:sans-serif;padding:4px"><strong style="color:rgb(131,190,39)">${s.name}</strong><br><small style="color:#888">${s.addr}</small></div>`);
+});
+
+// Stations métro
+const metros = [
+  { name: 'Voltaire (L9)', coords: [48.8542, 2.3775] },
+  { name: 'Bréguet-Sabin (L5)', coords: [48.8519, 2.3700] },
+  { name: 'Richard-Lenoir (L5)', coords: [48.8591, 2.3707] },
+];
+metros.forEach(m => {
+  L.marker(m.coords, { icon: makeIcon('#4a90d9', 12) })
+    .addTo(map)
+    .bindPopup(`<div style="font-family:sans-serif;padding:4px"><strong style="color:#4a90d9">Métro ${m.name}</strong></div>`);
+});
+
+// Mise à jour du jour actuel
+const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const today = days[new Date().getDay()];
+document.querySelectorAll('.horaire-jour').forEach(el => {
+  if (el.textContent.startsWith(today)) {
+    el.closest('.horaire-row').classList.add('today');
+    el.textContent = today + ' ← Aujourd\'hui';
+    el.style.color = 'var(--orange)';
+  }
+  // Remove static today class from Jeudi if not today
+  const jeudi = document.querySelector('.today');
+  if (jeudi && today !== 'Jeudi') jeudi.classList.remove('today');
+});
+</script>
+</body>
+</html>

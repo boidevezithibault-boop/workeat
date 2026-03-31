@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu &mdash; WORK/EAT</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.menu-nav { display: flex; gap: 10px; flex-wrap: wrap; padding: 1.5rem 2rem; max-width:1200px; margin:0 auto; }
+.menu-nav-btn { font-family:'DM Mono',monospace; font-size:11px; padding:8px 20px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; transition:all 0.2s; letter-spacing:0.5px; text-transform:uppercase; }
+.menu-nav-btn:hover { border-color:var(--subtle); color:var(--text); }
+.menu-nav-btn.active-o { background:var(--orange); border-color:var(--orange); color:#fff; }
+.menu-nav-btn.active-g { background:var(--green); border-color:var(--green); color:var(--black); }
+.menu-nav-btn.active-b { background:#4a90d9; border-color:#4a90d9; color:#fff; }
+.menu-nav-btn.active-p { background:#9b93e8; border-color:#9b93e8; color:#fff; }
+.menu-section { padding: 2rem 2rem 3rem; max-width:1200px; margin:0 auto; }
+.menu-section-header { padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.menu-section-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:2.2rem; text-transform:uppercase; letter-spacing:-0.5px; color:#fff; }
+.menu-section-sub { font-size:12px; color:var(--subtle); font-family:'DM Mono',monospace; }
+.menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+.dish-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform 0.2s,border-color 0.2s; }
+.dish-card:hover { transform:translateY(-3px); border-color:var(--subtle); }
+.dish-img-wrap { position:relative; overflow:hidden; }
+.dish-img { width:100%; aspect-ratio:4/3; object-fit:cover; transition:transform 0.3s; }
+.dish-card:hover .dish-img { transform:scale(1.04); }
+.dish-badge { position:absolute; top:8px; left:8px; font-family:'DM Mono',monospace; font-size:9px; padding:2px 8px; border-radius:10px; color:#fff; font-weight:500; text-transform:uppercase; }
+.dish-body { padding:12px 14px; }
+.dish-name { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; text-transform:uppercase; color:#fff; margin-bottom:4px; }
+.dish-desc { font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:10px; }
+.dish-bottom { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.dish-price { font-family:'DM Mono',monospace; font-size:14px; color:var(--orange); font-weight:500; }
+.dish-add { background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer; transition:all 0.2s; }
+.dish-add:hover { border-color:var(--orange); color:var(--orange); }
+.sides-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+.side-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+.side-name { font-size:13px; font-weight:500; color:var(--text); flex:1; }
+.side-detail { font-size:10px; color:var(--subtle); font-family:'DM Mono',monospace; margin-top:2px; }
+.side-price { font-family:'DM Mono',monospace; font-size:13px; color:var(--orange); font-weight:500; white-space:nowrap; margin-left:12px; }
+.uber-banner { background: var(--dark); border:1px solid var(--border); border-radius:14px; padding:24px 28px; margin:2rem; max-width:1160px; margin-left:auto; margin-right:auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.uber-banner-text h3 { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; text-transform:uppercase; color:#fff; margin-bottom:4px; }
+.uber-banner-text p { font-size:13px; color:var(--muted); }
+.uber-banner-btn { display:inline-flex; align-items:center; gap:10px; background:#000; color:#fff; padding:12px 24px; border-radius:10px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; text-transform:uppercase; letter-spacing:1px; border:2px solid #fff; transition:all 0.2s; cursor:pointer; text-decoration:none; }
+.uber-banner-btn:hover { background:#fff; color:#000; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Accueil</a>
+    <a href="menu.html" class="nav-link active">Menu</a>
+    <a href="contact.html" class="nav-link">Nous trouver</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-cart" onclick="openCart()">
+      🛒 Panier <span class="cart-count" style="display:none">0</span>
+    </button>
+  </div>
+  <button class="nav-burger" id="navBurger"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="contact.html">Nous trouver</a>
+</div>
+
+<div class="page-header">
+  <div class="container">
+    <span class="label-tag">Performance Food</span>
+    <h1 class="page-title">NOTRE MENU</h1>
+    <p class="page-sub">Cliquez sur un plat pour voir sa composition &mdash; 15 plats r&eacute;partis en 3 univers sportifs</p>
+  </div>
+</div>
+
+<!-- FILTRES -->
+<div class="menu-nav">
+  <button class="menu-nav-btn active-o" onclick="showSection('all',this)">Tout voir</button>
+  <button class="menu-nav-btn" onclick="showSection('bulk',this)">Bulk &mdash; Prise de masse</button>
+  <button class="menu-nav-btn" onclick="showSection('lean',this)">Lean &mdash; S&egrave;che</button>
+  <button class="menu-nav-btn" onclick="showSection('hybrid',this)">Hybrid &mdash; &Eacute;quilibre</button>
+  <button class="menu-nav-btn" onclick="showSection('desserts',this)">Desserts &amp; Sides</button>
+</div>
+
+<!-- BULK -->
+<div class="menu-section" id="sec-bulk">
+  <div class="menu-section-header">
+    <div>
+      <h2 class="menu-section-title" style="color:var(--orange)">Menu Bulk</h2>
+      <p class="menu-section-sub">Prise de masse &middot; Charge calorique &eacute;lev&eacute;e &middot; Prot&eacute;ines max (52&ndash;65g)</p>
+    </div>
+  </div>
+  <div class="menu-grid" id="grid-bulk"></div>
+</div>
+
+<!-- LEAN -->
+<div class="menu-section" id="sec-lean">
+  <div class="menu-section-header">
+    <div>
+      <h2 class="menu-section-title" style="color:var(--green)">Menu Lean</h2>
+      <p class="menu-section-sub">S&egrave;che &middot; Calories r&eacute;duites &middot; Fibres &eacute;lev&eacute;es (290&ndash;420 kcal)</p>
+    </div>
+  </div>
+  <div class="menu-grid" id="grid-lean"></div>
+</div>
+
+<!-- HYBRID -->
+<div class="menu-section" id="sec-hybrid">
+  <div class="menu-section-header">
+    <div>
+      <h2 class="menu-section-title" style="color:#4a90d9">Menu Hybrid</h2>
+      <p class="menu-section-sub">&Eacute;quilibre &middot; Ratio macro optimal &middot; Jours de maintien (480&ndash;560 kcal)</p>
+    </div>
+  </div>
+  <div class="menu-grid" id="grid-hybrid"></div>
+</div>
+
+<!-- DESSERTS -->
+<div class="menu-section" id="sec-desserts">
+  <div class="menu-section-header">
+    <div>
+      <h2 class="menu-section-title" style="color:#9b93e8">Desserts</h2>
+      <p class="menu-section-sub">Plaisir sucr&eacute; prot&eacute;in&eacute; &middot; max 320 kcal &middot; min 14g prot&eacute;ines</p>
+    </div>
+  </div>
+  <div class="menu-grid" id="grid-desserts"></div>
+
+  <div style="margin-top:2rem">
+    <div class="menu-section-header">
+      <div>
+        <h2 class="menu-section-title" style="font-size:1.5rem">Sides &amp; Boissons</h2>
+      </div>
+    </div>
+    <div class="sides-grid">
+      <div class="side-card"><div><div class="side-name">Frites patate douce au four</div><div class="side-detail">Paprika fum&eacute; &mdash; 180 kcal</div></div><span class="side-price">3,50 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Edamame grill&eacute; sal&eacute;</div><div class="side-detail">14g prot &mdash; 160 kcal</div></div><span class="side-price">2,90 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Salade crunch maison</div><div class="side-detail">Chou, carotte, vinaigrette l&eacute;g&egrave;re</div></div><span class="side-price">2,50 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Smoothie r&eacute;cup</div><div class="side-detail">Banane, skyr, miel &mdash; 28g prot</div></div><span class="side-price">4,50 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Booster pr&eacute;-workout</div><div class="side-detail">Caf&eacute; froid, L-citrulline</div></div><span class="side-price">3,50 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Eau infus&eacute;e &eacute;lectrolytes</div><div class="side-detail">Citron-gingembre</div></div><span class="side-price">2,50 &euro;</span></div>
+      <div class="side-card"><div><div class="side-name">Eau plate / gazeuse</div><div class="side-detail">50 cl</div></div><span class="side-price">1,50 &euro;</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- UBER BANNER -->
+<div class="uber-banner">
+  <div class="uber-banner-text">
+    <h3>Commandez en livraison</h3>
+    <p>Work/Eat est disponible sur Uber Eats &mdash; livraison rapide dans tout Paris</p>
+  </div>
+  <a href="https://www.ubereats.com" target="_blank" class="uber-banner-btn">
+    Commander sur <span style="background:#fff;color:#000;padding:2px 8px;border-radius:4px;font-size:14px;font-weight:900;margin-left:4px">Uber Eats</span>
+  </a>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <img src="" alt="" class="modal-img" id="modalImg">
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-macros" id="modalMacros"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-lbl">Composition</div>
+      <p class="modal-ingredients" id="modalIngredients"></p>
+      <div class="modal-divider"></div>
+      <button class="modal-add-btn" id="modalAddBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">Mon panier</div>
+    <button class="cart-close" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Votre panier est vide</div></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val">0.00 &euro;</span>
+    </div>
+    <button class="cart-order-btn" onclick="orderUberEats()">
+      Commander via <span class="uber-logo">Uber Eats</span>
+    </button>
+    <div class="cart-note">Vous serez redirig&eacute;(e) vers Uber Eats pour finaliser votre commande</div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div><span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span></div>
+      <p class="footer-tag">Performance food</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="menu.html">Menu</a>
+      <a href="contact.html">Nous trouver</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 Work/Eat &mdash; Tous droits r&eacute;serv&eacute;s</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script>
+const MENU_MAP = {
+  bulk: ['gainz','salmonsweet','beefquinoa','chickenmass','tunaegg'],
+  lean: ['leanbur','chickenshred','asiandetox','turkeylean','kalecaesar'],
+  hybrid: ['balance','pokesaumon','originalbowl','mediterranean','troutbeet'],
+  desserts: ['cookie','mugcake','skyr','banana']
+};
+const COLORS = { bulk:'var(--orange)', lean:'var(--green)', hybrid:'#4a90d9', desserts:'#9b93e8' };
+
+function dishCard(id, menu) {
+  const d = DISHES[id];
+  const color = COLORS[menu];
+  const macros = [];
+  if (d.macros.prot) macros.push(`<span class="pill pill-p">${d.macros.prot}g prot</span>`);
+  if (d.macros.kcal) macros.push(`<span class="pill pill-k">${d.macros.kcal} kcal</span>`);
+  if (d.macros.fibres) macros.push(`<span class="pill pill-fi">${d.macros.fibres}g fibres</span>`);
+  if (d.macros.lip) macros.push(`<span class="pill pill-f">${d.macros.lip}g lip</span>`);
+  return `
+    <div class="dish-card" onclick="openModal('${id}')">
+      <div class="dish-img-wrap">
+        <img class="dish-img" src="${d.img}" alt="${d.name}">
+        <span class="dish-badge" style="background:${color}dd">${d.cat}</span>
+      </div>
+      <div class="dish-body">
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-desc">${d.ingredients.substring(0,85)}...</div>
+        <div class="dish-bottom">
+          <div class="pills">${macros.join('')}</div>
+          <span class="dish-price">${d.price.toFixed(2)} &euro;</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAll() {
+  Object.entries(MENU_MAP).forEach(([menu, ids]) => {
+    const grid = document.getElementById('grid-' + menu);
+    if (grid) grid.innerHTML = ids.map(id => dishCard(id, menu)).join('');
+  });
+}
+
+function showSection(sec, btn) {
+  document.querySelectorAll('.menu-nav-btn').forEach(b => b.classList.remove('active-o','active-g','active-b','active-p'));
+  const classes = {all:'active-o',bulk:'active-o',lean:'active-g',hybrid:'active-b',desserts:'active-p'};
+  btn.classList.add(classes[sec] || 'active-o');
+  const sections = ['bulk','lean','hybrid','desserts'];
+  sections.forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    if (el) el.style.display = (sec === 'all' || sec === s) ? '' : 'none';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', renderAll);
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORK/EAT — Performance Food</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 100px 2rem 4rem; position: relative; overflow: hidden;
+}
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+.hero-orb { position: absolute; border-radius: 50%; filter: blur(100px); }
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-content { position: relative; z-index: 1; flex: 1; max-width: 580px; animation: fadeUp 0.8s ease both; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); background: var(--card);
+  border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; margin-bottom: 1.5rem;
+}
+.hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: clamp(3.5rem, 7vw, 6.5rem); line-height: 0.9;
+  text-transform: uppercase; letter-spacing: -2px; margin-bottom: 1.5rem;
+}
+.hero-title-line { display: block; color: #fff; }
+.hero-title-accent { color: var(--orange); }
+.hero-sub { font-size: 17px; color: var(--muted); line-height: 1.7; margin-bottom: 2rem; max-width: 460px; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+.hero-stats { display: flex; align-items: center; gap: 2rem; }
+.hero-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 2.2rem; font-weight: 900; color: #fff; line-height: 1; }
+.hero-stat-label { font-size: 11px; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; font-family: 'DM Mono', monospace; }
+.hero-stat-div { width: 1px; height: 44px; background: var(--border); }
+.hero-visual { position: relative; z-index: 1; flex: 1; display: flex; justify-content: center; align-items: center; padding-left: 3rem; animation: fadeUp 0.8s 0.15s ease both; opacity: 0; animation-fill-mode: forwards; }
+.hero-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  overflow: hidden; max-width: 400px; width: 100%;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+.hero-card-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.hero-card-info { padding: 18px 20px; }
+.hero-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.hero-card-name { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; color: #fff; }
+.hero-card-price { font-family: 'DM Mono', monospace; font-size: 18px; color: var(--orange); font-weight: 500; }
+.hero-card-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+.hero-card-btn { width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--orange); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s; }
+.hero-card-btn:hover { opacity: 0.88; }
+
+/* CONCEPT */
+.section-concept { padding: 6rem 2rem; }
+.concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+.concept-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2.5rem, 4vw, 4rem); text-transform: uppercase; letter-spacing: -1px; line-height: 1; color: #fff; margin-bottom: 1rem; }
+.concept-body { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+.concept-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.concept-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.concept-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.concept-card-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase; color: #fff; margin-bottom: 5px; }
+.concept-card-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* MENUS PREVIEW */
+.section-menus { padding: 4rem 2rem 6rem; }
+.section-header { margin-bottom: 2.5rem; }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2rem, 3.5vw, 3rem); text-transform: uppercase; letter-spacing: -0.5px; color: #fff; margin-bottom: 0.5rem; }
+.menus-tabs { display: flex; gap: 8px; margin-bottom: 2rem; flex-wrap: wrap; }
+.menu-tab { font-family: 'DM Mono', monospace; font-size: 11px; padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; text-transform: uppercase; }
+.menu-tab:hover { border-color: var(--subtle); color: var(--text); }
+.menu-tab.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+.menu-tab.active-g { background: var(--green); border-color: var(--green); color: var(--black); }
+.menu-tab.active-b { background: #4a90d9; border-color: #4a90d9; color: #fff; }
+.dishes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.dish-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+.dish-card:hover { transform: translateY(-3px); border-color: var(--subtle); }
+.dish-img-wrap { position: relative; overflow: hidden; }
+.dish-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: transform 0.3s; }
+.dish-card:hover .dish-img { transform: scale(1.04); }
+.dish-badge { position: absolute; top: 8px; left: 8px; font-family: 'DM Mono', monospace; font-size: 9px; padding: 2px 8px; border-radius: 10px; color: #fff; font-weight: 500; text-transform: uppercase; }
+.dish-body { padding: 12px 14px; }
+.dish-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase; color: #fff; margin-bottom: 4px; }
+.dish-desc { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+.dish-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.dish-price { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--orange); font-weight: 500; }
+
+/* UBER SECTION */
+.section-uber { padding: 5rem 2rem; background: var(--dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.uber-inner { max-width: 800px; margin: 0 auto; text-align: center; }
+.uber-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2.5rem, 4vw, 3.5rem); text-transform: uppercase; color: #fff; margin-bottom: 1rem; }
+.uber-sub { font-size: 16px; color: var(--muted); margin-bottom: 2rem; }
+.uber-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #000; color: #fff; padding: 16px 32px; border-radius: 12px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+  font-size: 18px; text-transform: uppercase; letter-spacing: 1px;
+  border: 2px solid #fff; transition: all 0.2s; cursor: pointer; text-decoration: none;
+}
+.uber-btn:hover { background: #fff; color: #000; }
+.uber-btn:hover .uber-logo-inner { background: #000; color: #fff; }
+.uber-logo-inner { background: #fff; color: #000; padding: 3px 10px; border-radius: 5px; font-size: 15px; font-weight: 900; letter-spacing: -0.5px; transition: all 0.2s; }
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; text-align: center; }
+  .hero-actions { justify-content: center; }
+  .hero-stats { justify-content: center; }
+  .hero-visual { padding-left: 0; margin-top: 2rem; }
+  .concept-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+@media (max-width: 600px) {
+  .concept-cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link active">Accueil</a>
+    <a href="menu.html" class="nav-link">Menu</a>
+    <a href="contact.html" class="nav-link">Nous trouver</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-cart" onclick="openCart()">
+      🛒 Panier <span class="cart-count" style="display:none">0</span>
+    </button>
+  </div>
+  <button class="nav-burger" id="navBurger"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="contact.html">Nous trouver</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-orb" style="width:500px;height:500px;background:rgb(238,113,26);opacity:0.1;top:-150px;right:-100px"></div>
+    <div class="hero-orb" style="width:400px;height:400px;background:rgb(131,190,39);opacity:0.08;bottom:-100px;left:20%"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Fast food &mdash; Ingr&eacute;dients de qualit&eacute;
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-line">FUEL YOUR</span>
+      <span class="hero-title-line hero-title-accent">PERFORMANCE</span>
+    </h1>
+    <p class="hero-sub">Des burgers et wraps con&ccedil;us pour les gens qui bougent. Ingr&eacute;dients premium, macros affich&eacute;es, go&ucirc;t qui ne fait aucun compromis.</p>
+    <div class="hero-actions">
+      <a href="menu.html" class="btn-primary">Voir la carte</a>
+      <a href="contact.html" class="btn-secondary">Nous trouver &rarr;</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">15</div>
+        <div class="hero-stat-label">Plats</div>
+      </div>
+      <div class="hero-stat-div"></div>
+      <div>
+        <div class="hero-stat-num">100<span style="font-size:1rem">%</span></div>
+        <div class="hero-stat-label">Sauces maison</div>
+      </div>
+      <div class="hero-stat-div"></div>
+      <div>
+        <div class="hero-stat-num">3</div>
+        <div class="hero-stat-label">Univers sportifs</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <img class="hero-card-img" src="https://i.ibb.co/b5jG4ZHG/Firefly-Flux-Close-up-food-photography-of-a-gourmet-burger-on-a-dark-slate-surface-whole-grain-se-5.png" alt="The Gainz Burger">
+      <div class="hero-card-info">
+        <div class="hero-card-top">
+          <div class="hero-card-name">The Gainz Burger</div>
+          <div class="hero-card-price">10,80 &euro;</div>
+        </div>
+        <div class="hero-card-desc">Double steak 5% MG, &oelig;uf au plat, ch&egrave;vre frais, guacamole maison</div>
+        <div class="pills" style="margin-bottom:12px">
+          <span class="pill pill-p">65g prot</span>
+          <span class="pill pill-k">750 kcal</span>
+          <span class="pill pill-f">32g lip</span>
+        </div>
+        <button class="hero-card-btn" onclick="addToCart('gainz')">Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPT -->
+<section class="section-concept">
+  <div class="concept-grid">
+    <div>
+      <span class="label-tag">Le concept</span>
+      <h2 class="concept-title">Fast food.<br/>Vrai food.</h2>
+      <p class="concept-body">Les sportifs n&rsquo;avaient nulle part o&ugrave; manger vite et bien apr&egrave;s une s&eacute;ance. Work/Eat r&eacute;pond &agrave; cette frustration. Des burgers et wraps construits autour de vos objectifs &mdash; Bulk, Lean ou Hybrid &mdash; avec des macros r&eacute;elles et des ingr&eacute;dients s&eacute;lectionn&eacute;s.</p>
+      <a href="menu.html" class="btn-primary">D&eacute;couvrir le menu</a>
+    </div>
+    <div class="concept-cards">
+      <div class="concept-card">
+        <div class="concept-card-icon" style="background:rgba(238,113,26,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(238,113,26)" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="concept-card-title">Haute performance</div>
+        <div class="concept-card-body">Chaque plat est con&ccedil;u pour un objectif sportif pr&eacute;cis. Les macros sont calcul&eacute;es sur les grammages r&eacute;els.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-icon" style="background:rgba(131,190,39,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(131,190,39)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="concept-card-title">Service rapide</div>
+        <div class="concept-card-body">Format fast-food sans les compromis qualit&eacute;. Pr&ecirc;t en 5 min, &agrave; emporter ou sur place.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-icon" style="background:rgba(238,113,26,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(238,113,26)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="concept-card-title">Ingr&eacute;dients sourc&eacute;s</div>
+        <div class="concept-card-body">Viandes maigres s&eacute;lectionn&eacute;es, sauces 100&nbsp;% maison, z&eacute;ro conservateur.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-icon" style="background:rgba(131,190,39,0.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(131,190,39)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="concept-card-title">Macros transparentes</div>
+        <div class="concept-card-body">Prot&eacute;ines, glucides, lipides et calories affich&eacute;s. Vous savez exactement ce que vous mangez.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENUS APERCU -->
+<section class="section-menus">
+  <div class="container">
+    <div class="section-header">
+      <span class="label-tag">La carte</span>
+      <h2 class="section-title">Nos best-sellers</h2>
+    </div>
+    <div class="menus-tabs">
+      <button class="menu-tab active" onclick="filterDishes('all', this)">Tous</button>
+      <button class="menu-tab" onclick="filterDishes('Bulk', this)">Bulk</button>
+      <button class="menu-tab" onclick="filterDishes('Lean', this)">Lean</button>
+      <button class="menu-tab" onclick="filterDishes('Hybrid', this)">Hybrid</button>
+    </div>
+    <div class="dishes-grid" id="dishesGrid"></div>
+    <div style="text-align:center;margin-top:2.5rem">
+      <a href="menu.html" class="btn-primary">Voir toute la carte &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- UBER EATS -->
+<section class="section-uber">
+  <div class="uber-inner">
+    <span class="label-tag" style="text-align:center;display:block;margin-bottom:1rem">Livraison</span>
+    <h2 class="uber-title">Livr&eacute; chez vous via</h2>
+    <p class="uber-sub">Commandez vos plats Work/Eat directement depuis Uber Eats. Livraison rapide dans tout Paris.</p>
+    <a href="https://www.ubereats.com" target="_blank" class="uber-btn">
+      Commander sur <span class="uber-logo-inner">Uber Eats</span>
+    </a>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <img src="" alt="" class="modal-img" id="modalImg">
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-macros" id="modalMacros"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-lbl">Composition</div>
+      <p class="modal-ingredients" id="modalIngredients"></p>
+      <div class="modal-divider"></div>
+      <button class="modal-add-btn" id="modalAddBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">Mon panier</div>
+    <button class="cart-close" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Votre panier est vide</div></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val">0.00 &euro;</span>
+    </div>
+    <button class="cart-order-btn" onclick="orderUberEats()">
+      Commander via <span class="uber-logo">Uber Eats</span>
+    </button>
+    <div class="cart-note">Vous serez redirig&eacute;(e) vers Uber Eats pour finaliser votre commande</div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div><span class="logo-w">WORK</span><span class="logo-sl">/</span><span class="logo-e">EAT</span></div>
+      <p class="footer-tag">Performance food</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="menu.html">Menu</a>
+      <a href="contact.html">Nous trouver</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 Work/Eat &mdash; Tous droits r&eacute;serv&eacute;s</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script>
+const PREVIEW = ['gainz','salmonsweet','beefquinoa','chickenmass','leanbur','chickenshred','asiandetox','balance','pokesaumon','originalbowl'];
+const MENU_COLORS = { Bulk: 'rgb(238,113,26)', Lean: 'rgb(131,190,39)', Hybrid: '#4a90d9', Desserts: '#9b93e8' };
+
+function dishCard(id) {
+  const d = DISHES[id];
+  const color = MENU_COLORS[d.menu];
+  return `
+    <div class="dish-card" data-menu="${d.menu}" onclick="openModal('${id}')">
+      <div class="dish-img-wrap">
+        <img class="dish-img" src="${d.img}" alt="${d.name}">
+        <span class="dish-badge" style="background:${color}90">${d.menu}</span>
+      </div>
+      <div class="dish-body">
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-desc">${d.ingredients.substring(0,80)}...</div>
+        <div class="dish-bottom">
+          <div class="pills">
+            ${d.macros.prot ? `<span class="pill pill-p">${d.macros.prot}g prot</span>` : ''}
+            ${d.macros.kcal ? `<span class="pill pill-k">${d.macros.kcal} kcal</span>` : ''}
+          </div>
+          <span class="dish-price">${d.price.toFixed(2)} &euro;</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function filterDishes(menu, btn) {
+  document.querySelectorAll('.menu-tab').forEach(b => b.classList.remove('active','active-g','active-b'));
+  if (menu === 'Lean') btn.classList.add('active-g');
+  else if (menu === 'Hybrid') btn.classList.add('active-b');
+  else btn.classList.add('active');
+  const grid = document.getElementById('dishesGrid');
+  const ids = menu === 'all' ? PREVIEW : PREVIEW.filter(id => DISHES[id].menu === menu);
+  grid.innerHTML = ids.map(dishCard).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => filterDishes('all', document.querySelector('.menu-tab')));
+</script>
+</body>
+</html>
